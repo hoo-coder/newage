@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>명예의 전당 · 캠퍼스 오락실</title>
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="ranking.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">🎮</span>
+        <span>캠퍼스 오락실</span>
+      </a>
+      <nav class="topbar-nav" aria-label="상위 이동">
+        <a class="top-link" href="index.html">홈으로</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ranking-main">
+    <section class="ranking-card" aria-label="게임별 TOP 5 랭킹">
+      <div class="ranking-header">
+        <div>
+          <p class="ranking-eyebrow">Leaderboard</p>
+          <h1>TOP 5 랭킹</h1>
+        </div>
+        <div class="ranking-controls">
+          <label class="sr-only" for="game">게임 선택</label>
+          <select id="game">
+            <option value="rps">가위바위보</option>
+            <option value="tetris">테트리스</option>
+            <option value="blackjack">블랙잭</option>
+          </select>
+          <button id="refresh" class="refresh-btn" type="button">새로고침</button>
+        </div>
+      </div>
+
+      <p id="status" class="ranking-status" aria-live="polite"></p>
+      <ol id="list" class="ranking-list" aria-busy="false" hidden></ol>
+    </section>
+  </main>
+
+  <script type="module" src="ranking.js"></script>
+</body>
+</html>
