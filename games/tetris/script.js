@@ -473,6 +473,12 @@ function initTetris() {
       aiStatusEl.textContent = '승리';
       playTone(140, 0.25, 'sawtooth');
     }
+
+    document.dispatchEvent(
+      new CustomEvent('tetris:gameover', {
+        detail: { score: playerState.score, playerWon },
+      })
+    );
   }
 
   function movePlayer(dx, dy) {
@@ -718,6 +724,8 @@ function initTetris() {
     if (!rafId) {
       rafId = requestAnimationFrame(loop);
     }
+
+    document.dispatchEvent(new CustomEvent('tetris:start'));
   }
 
   function togglePause() {
