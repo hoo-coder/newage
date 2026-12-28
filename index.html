@@ -81,41 +81,65 @@
         <h2 class="section-heading">맞춤 추천 게임</h2>
 
         <div id="recommend-grid" class="recommend-grid">
-          <a class="recommend-card art-rps" href="games/rps/index.html" data-category="아케이드"
-            data-title="캠퍼스 가위바위보 아케이드">
-            <div class="poster-art" aria-hidden="true">✌️</div>
-            <div class="poster-footer">
-              <span class="mini-icon" aria-hidden="true">✊</span>
-              <div>
-                <strong>캠퍼스 가위바위보</strong>
-                <span>아케이드</span>
+          <div class="recommend-item" data-category="아케이드" data-title="캠퍼스 가위바위보 아케이드" data-game="rps">
+            <a class="recommend-card art-rps" href="games/rps/index.html">
+              <div class="poster-art" aria-hidden="true">✌️</div>
+              <div class="poster-footer">
+                <span class="mini-icon" aria-hidden="true">✊</span>
+                <div>
+                  <strong>캠퍼스 가위바위보</strong>
+                  <span>아케이드</span>
+                </div>
               </div>
+            </a>
+            <div class="card-ranking" aria-label="캠퍼스 가위바위보 실시간 랭킹">
+              <div class="card-ranking-head">
+                <span>🏆 실시간 TOP 5</span>
+              </div>
+              <p class="card-ranking-status" data-state="loading">불러오는 중...</p>
+              <ol class="card-ranking-list" hidden></ol>
             </div>
-          </a>
+          </div>
 
-          <a class="recommend-card art-tetris" href="games/tetris/index.html" data-category="퍼즐"
-            data-title="테트리스 AI 대전 퍼즐 블록">
-            <div class="poster-art" aria-hidden="true">🧱</div>
-            <div class="poster-footer">
-              <span class="mini-icon" aria-hidden="true">🧩</span>
-              <div>
-                <strong>테트리스 AI 대전</strong>
-                <span>퍼즐</span>
+          <div class="recommend-item" data-category="퍼즐" data-title="테트리스 AI 대전 퍼즐 블록" data-game="tetris">
+            <a class="recommend-card art-tetris" href="games/tetris/index.html">
+              <div class="poster-art" aria-hidden="true">🧱</div>
+              <div class="poster-footer">
+                <span class="mini-icon" aria-hidden="true">🧩</span>
+                <div>
+                  <strong>테트리스 AI 대전</strong>
+                  <span>퍼즐</span>
+                </div>
               </div>
+            </a>
+            <div class="card-ranking" aria-label="테트리스 AI 대전 실시간 랭킹">
+              <div class="card-ranking-head">
+                <span>🏆 실시간 TOP 5</span>
+              </div>
+              <p class="card-ranking-status" data-state="loading">불러오는 중...</p>
+              <ol class="card-ranking-list" hidden></ol>
             </div>
-          </a>
+          </div>
 
-          <a class="recommend-card art-blackjack" href="games/blackjack/index.html" data-category="카드"
-            data-title="교육용 블랙잭 카드 21">
-            <div class="poster-art" aria-hidden="true">🃏</div>
-            <div class="poster-footer">
-              <span class="mini-icon" aria-hidden="true">♠️</span>
-              <div>
-                <strong>교육용 블랙잭</strong>
-                <span>카드</span>
+          <div class="recommend-item" data-category="카드" data-title="교육용 블랙잭 카드 21" data-game="blackjack">
+            <a class="recommend-card art-blackjack" href="games/blackjack/index.html">
+              <div class="poster-art" aria-hidden="true">🃏</div>
+              <div class="poster-footer">
+                <span class="mini-icon" aria-hidden="true">♠️</span>
+                <div>
+                  <strong>교육용 블랙잭</strong>
+                  <span>카드</span>
+                </div>
               </div>
+            </a>
+            <div class="card-ranking" aria-label="교육용 블랙잭 실시간 랭킹">
+              <div class="card-ranking-head">
+                <span>🏆 실시간 TOP 5</span>
+              </div>
+              <p class="card-ranking-status" data-state="loading">불러오는 중...</p>
+              <ol class="card-ranking-list" hidden></ol>
             </div>
-          </a>
+          </div>
         </div>
 
         <p id="empty-message" class="empty-message" hidden>조건에 맞는 게임이 없습니다.</p>
@@ -127,7 +151,7 @@
     (function () {
       const searchInput = document.getElementById('game-search');
       const categoryButtons = Array.from(document.querySelectorAll('.category-btn'));
-      const cards = Array.from(document.querySelectorAll('.recommend-card'));
+      const cards = Array.from(document.querySelectorAll('.recommend-item'));
       const emptyMessage = document.getElementById('empty-message');
       let activeCategory = 'all';
 
@@ -162,6 +186,110 @@
 
       searchInput.addEventListener('input', applyFilter);
     })();
+  </script>
+  <script type="module">
+    import { supabase } from './lib/supabase.js';
+    import { topScores } from './lib/scores.js';
+
+    const SCORE_UNITS = { rps: '승', tetris: '점', blackjack: '승' };
+    const gameItems = Array.from(document.querySelectorAll('.recommend-item[data-game]'));
+    const requestSeq = new Map();
+    let lastRefreshAt = 0;
+
+    async function refreshGameRanking(item, showLoading = false) {
+      const game = item.dataset.game;
+      const statusEl = item.querySelector('.card-ranking-status');
+      const listEl = item.querySelector('.card-ranking-list');
+      if (!game || !statusEl || !listEl) return;
+
+      const reqId = (requestSeq.get(game) || 0) + 1;
+      requestSeq.set(game, reqId);
+
+      if (showLoading) {
+        statusEl.hidden = false;
+        statusEl.dataset.state = 'loading';
+        statusEl.textContent = '불러오는 중...';
+        listEl.hidden = true;
+      }
+
+      try {
+        const rows = await topScores(game);
+        if (requestSeq.get(game) !== reqId) return;
+
+        listEl.replaceChildren();
+        if (rows.length === 0) {
+          listEl.hidden = true;
+          statusEl.hidden = false;
+          statusEl.dataset.state = 'empty';
+          statusEl.textContent = '아직 등록된 기록이 없습니다.';
+          return;
+        }
+
+        const unit = SCORE_UNITS[game] || '점';
+        rows.forEach((row, index) => {
+          const li = document.createElement('li');
+          li.className = 'card-ranking-row';
+
+          const rank = document.createElement('span');
+          rank.className = 'card-rank-num';
+          rank.textContent = `${index + 1}.`;
+
+          const name = document.createElement('span');
+          name.className = 'card-rank-name';
+          name.textContent = row.nickname;
+
+          const score = document.createElement('span');
+          score.className = 'card-rank-score';
+          score.textContent = `${Number(row.score).toLocaleString('ko-KR')}${unit}`;
+
+          li.append(rank, name, score);
+          listEl.append(li);
+        });
+
+        statusEl.hidden = true;
+        listEl.hidden = false;
+      } catch {
+        if (requestSeq.get(game) !== reqId) return;
+        listEl.hidden = true;
+        statusEl.hidden = false;
+        statusEl.dataset.state = 'error';
+        statusEl.textContent = '랭킹을 불러오지 못했습니다.';
+      }
+    }
+
+    function refreshAll(showLoading = false) {
+      lastRefreshAt = Date.now();
+      gameItems.forEach((item) => refreshGameRanking(item, showLoading));
+    }
+
+    refreshAll(true);
+
+    supabase
+      .channel('public:scores-home')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'scores' },
+        (payload) => {
+          const targetGame = payload?.new?.game;
+          const targetItem = gameItems.find((item) => item.dataset.game === targetGame);
+          if (targetItem) {
+            refreshGameRanking(targetItem, false);
+          }
+        }
+      )
+      .subscribe();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastRefreshAt > 3000) {
+        refreshAll(false);
+      }
+    });
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refreshAll(false);
+      }
+    }, 15000);
   </script>
 </body>
 
