@@ -264,12 +264,15 @@ function initBlackjack() {
     state.message = outcome.message;
     state.tone = outcome.tone;
     render();
+    document.dispatchEvent(new CustomEvent('blackjack:gameover', { detail: { score: state.wins } }));
   }
 
   function startNewGame() {
     if (state.gameState !== GAME_STATES.IDLE && state.gameState !== GAME_STATES.ROUND_OVER) {
       return;
     }
+
+    document.dispatchEvent(new CustomEvent('blackjack:start'));
 
     let notice = '';
     if (state.deck.length <= RESHUFFLE_THRESHOLD) {

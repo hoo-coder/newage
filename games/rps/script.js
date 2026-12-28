@@ -178,6 +178,7 @@ function initGame() {
     resetMatchData();
     game.state = STATES.CHOOSING;
     render();
+    document.dispatchEvent(new CustomEvent('rps:start'));
   }
 
   function handleChoice(choice) {
@@ -216,6 +217,9 @@ function initGame() {
     }
 
     render();
+    if (game.state === STATES.FINISHED) {
+      document.dispatchEvent(new CustomEvent('rps:gameover', { detail: { score: game.wins } }));
+    }
   }
 
   function handleNextRound() {
@@ -237,6 +241,7 @@ function initGame() {
     resetMatchData();
     game.state = STATES.CHOOSING;
     render();
+    document.dispatchEvent(new CustomEvent('rps:start'));
   }
 
   function handlePauseToggle() {
@@ -255,6 +260,7 @@ function initGame() {
     game.finalResult = judgeFinal(game.wins, game.losses);
     game.state = STATES.FINISHED;
     render();
+    document.dispatchEvent(new CustomEvent('rps:gameover', { detail: { score: game.wins } }));
   }
 
   startBtn.addEventListener('click', handleStart);

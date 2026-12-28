@@ -109,82 +109,12 @@
   </div>
 
   <script type="module">
-    import { saveScore } from '../../lib/scores.js';
+    import { bindScoreSave } from '../../lib/score-ui.js';
 
-    const panelEl = document.getElementById('score-save-panel');
-    const formEl = document.getElementById('score-save-form');
-    const finalScoreEl = document.getElementById('final-score-value');
-    const nicknameInput = document.getElementById('nickname-input');
-    const saveBtn = document.getElementById('save-score-btn');
-    const statusEl = document.getElementById('save-score-status');
-
-    let isGameOver = false;
-    let finalScore = 0;
-    let isSaving = false;
-    let isSaved = false;
-
-    document.addEventListener('tetris:start', () => {
-      isGameOver = false;
-      isSaving = false;
-      isSaved = false;
-      finalScore = 0;
-      panelEl.hidden = true;
-      nicknameInput.disabled = false;
-      saveBtn.disabled = false;
-      saveBtn.textContent = '점수 저장';
-      statusEl.textContent = '';
-      delete statusEl.dataset.tone;
-    });
-
-    document.addEventListener('tetris:gameover', (event) => {
-      isGameOver = true;
-      isSaving = false;
-      isSaved = false;
-      finalScore = Math.max(0, Math.trunc(Number(event.detail?.score) || 0));
-      finalScoreEl.textContent = finalScore.toLocaleString('ko-KR');
-      nicknameInput.disabled = false;
-      saveBtn.disabled = false;
-      saveBtn.textContent = '점수 저장';
-      statusEl.textContent = '';
-      delete statusEl.dataset.tone;
-      panelEl.hidden = false;
-    });
-
-    formEl.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      if (!isGameOver || isSaving || isSaved) {
-        return;
-      }
-
-      const nickname = nicknameInput.value.trim();
-      if (!nickname) {
-        statusEl.textContent = '별명을 입력해 주세요.';
-        statusEl.dataset.tone = 'error';
-        nicknameInput.focus();
-        return;
-      }
-
-      isSaving = true;
-      saveBtn.disabled = true;
-      saveBtn.textContent = '저장 중...';
-      statusEl.textContent = '';
-      delete statusEl.dataset.tone;
-
-      try {
-        await saveScore(nickname, 'tetris', finalScore);
-        isSaved = true;
-        nicknameInput.disabled = true;
-        saveBtn.textContent = '저장 완료';
-        statusEl.textContent = '점수가 저장되었습니다.';
-        statusEl.dataset.tone = 'success';
-      } catch (error) {
-        saveBtn.disabled = false;
-        saveBtn.textContent = '점수 저장';
-        statusEl.textContent = error?.message || '점수 저장에 실패했습니다.';
-        statusEl.dataset.tone = 'error';
-      } finally {
-        isSaving = false;
-      }
+    bindScoreSave({
+      game: 'tetris',
+      startEvent: 'tetris:start',
+      endEvent: 'tetris:gameover',
     });
   </script>
 </body>
