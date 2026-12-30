@@ -12,8 +12,8 @@ async function init() {
     const p = await currentProfile(user.id);
     const id = user.email?.split("@")[0] ?? "";
 
-    $("id").value = p?.username ?? id;
-    $("name").value = p?.name ?? "";
+    $("id").value = p?.login_id ?? id;
+    $("name").value = p?.display_name ?? "";
     $("birth").value = p?.birth_date ?? "";
     $("birth").readOnly = Boolean(p);
     $("profile").hidden = false;
