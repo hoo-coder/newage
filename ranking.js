@@ -1,4 +1,4 @@
-import { topScores } from "./lib/scores.js";
+import { publicTopScores } from "./lib/member-scores.js";
 
 const game = document.querySelector("#game");
 const list = document.querySelector("#list");
@@ -35,7 +35,7 @@ async function load() {
     setStatus("loading", "랭킹을 불러오는 중...");
 
     try {
-        const rows = await topScores(selectedGame);
+        const rows = await publicTopScores(selectedGame);
         if (id !== request) return;
 
         if (rows.length === 0) {
@@ -55,7 +55,7 @@ async function load() {
 
             const nickname = document.createElement("span");
             nickname.className = "rank-nickname";
-            nickname.textContent = row.nickname;
+            nickname.textContent = row.display_name ?? row.nickname ?? "회원";
 
             const score = document.createElement("span");
             score.className = "rank-score";

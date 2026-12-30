@@ -205,7 +205,7 @@
   <script type="module" src="./lib/member-nav.js"></script>
   <script type="module">
     import { supabase } from './lib/supabase.js';
-    import { topScores } from './lib/scores.js';
+    import { publicTopScores } from './lib/member-scores.js';
 
     const SCORE_UNITS = { rps: '승', tetris: '점', blackjack: '승' };
     const gameItems = Array.from(document.querySelectorAll('.recommend-item[data-game]'));
@@ -229,7 +229,7 @@
       }
 
       try {
-        const rows = await topScores(game);
+        const rows = await publicTopScores(game);
         if (requestSeq.get(game) !== reqId) return;
 
         listEl.replaceChildren();
@@ -252,7 +252,7 @@
 
           const name = document.createElement('span');
           name.className = 'card-rank-name';
-          name.textContent = row.nickname;
+          name.textContent = row.display_name ?? row.nickname ?? '회원';
 
           const score = document.createElement('span');
           score.className = 'card-rank-score';
@@ -281,10 +281,10 @@
     refreshAll(true);
 
     supabase
-      .channel('public:scores-home')
+      .channel('public:edu-member-scores-home')
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'scores' },
+        { event: 'INSERT', schema: 'public', table: 'edu_member_scores' },
         (payload) => {
           const targetGame = payload?.new?.game;
           const targetItem = gameItems.find((item) => item.dataset.game === targetGame);
