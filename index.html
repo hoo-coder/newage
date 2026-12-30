@@ -16,14 +16,26 @@
         <span>캠퍼스 오락실</span>
       </a>
       <nav class="topbar-nav" aria-label="상위 이동">
-        <a class="top-link" href="auth/signup.html">회원가입</a>
-        <a class="top-link" href="games/rps/multi.html">⚔️ 2인 대전 입장</a>
-        <a class="top-link" href="lobby.html">💬 채팅방 입장</a>
+        <a class="top-link" href="lobby.html" data-protected="true" data-label="채팅방">💬 채팅방 입장</a>
+        <a class="top-link" href="games/rps/multi.html" data-protected="true" data-label="가위바위보 멀티 대전">⚔️ 가위바위보 멀티 대전</a>
+        <a class="top-link" href="games/tetris/multi.html" data-protected="true" data-label="블록 멀티 대전">🧱 블록 멀티 대전</a>
         <a class="top-link" href="ranking.html">🏆 랭킹</a>
         <a class="top-link" href="about.html">소개</a>
+        <a id="nav-signup" class="top-link" href="auth/signup.html">회원가입</a>
+        <a id="nav-login" class="top-link" href="auth/login.html">로그인</a>
+        <a id="nav-profile" class="top-link" href="auth/profile.html" hidden>마이페이지</a>
+        <button id="nav-logout" class="top-link" type="button" hidden>로그아웃</button>
       </nav>
     </div>
   </header>
+
+  <div id="member-notice" class="member-notice" role="status" aria-live="polite" hidden>
+    <span id="member-notice-text"></span>
+    <div class="member-notice-actions">
+      <a class="top-link" href="auth/login.html">로그인하기</a>
+      <button id="member-notice-close" class="top-link" type="button">닫기</button>
+    </div>
+  </div>
 
   <div class="portal-layout">
     <aside class="sidebar" aria-label="게임 검색 및 분류">
@@ -190,6 +202,7 @@
       searchInput.addEventListener('input', applyFilter);
     })();
   </script>
+  <script type="module" src="./lib/member-nav.js"></script>
   <script type="module">
     import { supabase } from './lib/supabase.js';
     import { topScores } from './lib/scores.js';
